@@ -37,6 +37,7 @@ maintainers = [
     {name = "Plone Foundation and contributors",email = "plone-developers@lists.sourceforge.net"},
 ]
 dependencies = [
+    "AccessControl>=7.6",
     "Products.CMFCore",
     "Products.CMFEditions",
     "Products.DCWorkflow",
@@ -49,7 +50,7 @@ dependencies = [
     "Products.ZCatalog",
     "Products.isurlinportal",
     "Products.statusmessages",
-    "Zope[wsgi] >= 5.0",
+    "Zope[wsgi] >= 6.4",
     "borg.localrole",
     "five.customerize",
     "five.intid",

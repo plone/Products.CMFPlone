@@ -65,10 +65,6 @@ def initialize(context):
 
     allow_class(Logger)
 
-    # various small utils functions
-    # added for unescaping view names in urls when finding selected action
-    ModuleSecurityInfo("urllib").declarePublic("unquote")
-
     # Declare the public names of the utils module one by one.
     # Never open the whole module: it would publish all its imports.
     utils_security = ModuleSecurityInfo("Products.CMFPlone.utils")
@@ -129,8 +125,6 @@ def initialize(context):
 
     # Make Batch available at module level
     this_module.Batch = Batch
-
-    ModuleSecurityInfo("StringIO").declarePublic("StringIO")
 
     # Make Unauthorized importable TTW
     ModuleSecurityInfo("AccessControl").declarePublic("Unauthorized")
