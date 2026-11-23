@@ -419,6 +419,9 @@ class CatalogTool(PloneBaseTool, BaseTool):
 
         user = _getAuthenticatedUser(self)
         kw["allowedRolesAndUsers"] = self._listAllowedRolesAndUsers(user)
+        kw.pop("allowedRolesAndUsers_range", None)
+        if query:
+            query.pop("allowedRolesAndUsers_range", None)
 
         if not show_inactive:
             kw["effectiveRange"] = DateTime()
@@ -452,6 +455,7 @@ class CatalogTool(PloneBaseTool, BaseTool):
 
         user = _getAuthenticatedUser(self)
         query["allowedRolesAndUsers"] = self._listAllowedRolesAndUsers(user)
+        query.pop("allowedRolesAndUsers_range", None)
 
         if not self.allow_inactive(query):
             query["effectiveRange"] = DateTime()
