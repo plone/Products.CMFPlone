@@ -6,6 +6,161 @@ requires = ["setuptools>=68.2,<83", "wheel"]
 
 
 
+# START-MARKER-MANUAL-CONFIG
+# Anything from here until END-MARKER-MANUAL-CONFIG
+# will be kept by plone.meta
+
+[project]
+name = "Products.CMFPlone"
+version = "6.2.1.dev0"
+description = "The Plone Content Management System (core)"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Framework :: Plone",
+    "Framework :: Plone :: 6.2",
+    "Framework :: Plone :: Core",
+    "Framework :: Zope :: 6",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+license = "GPL-2.0-only"
+dynamic = ["readme"]
+requires-python = ">=3.10"
+authors = [
+    {name = "Plone Foundation",email = "releasemanager@plone.org"},
+]
+maintainers = [
+    {name = "Plone Foundation and contributors",email = "plone-developers@lists.sourceforge.net"},
+]
+dependencies = [
+    "Products.CMFCore",
+    "Products.CMFEditions",
+    "Products.DCWorkflow",
+    "Products.ExtendedPathIndex",
+    "Products.MimetypesRegistry",
+    "Products.PlonePAS",
+    "Products.PluggableAuthService",
+    "Products.PortalTransforms",
+    "Products.SiteErrorLog",
+    "Products.ZCatalog",
+    "Products.isurlinportal",
+    "Products.statusmessages",
+    "Zope[wsgi] >= 5.0",
+    "borg.localrole",
+    "five.customerize",
+    "five.intid",
+    "lxml",
+    "packaging",
+    "plone.app.content",
+    "plone.app.contentlisting",
+    "plone.app.contentmenu",
+    "plone.app.contentrules",
+    "plone.app.contenttypes",
+    "plone.app.customerize",
+    "plone.app.dexterity",
+    "plone.app.i18n",
+    "plone.app.layout >= 6.0.0a3",
+    "plone.app.linkintegrity",
+    "plone.app.locales",
+    "plone.app.portlets",
+    "plone.app.redirector",
+    "plone.app.registry",
+    "plone.app.relationfield",
+    "plone.app.theming",
+    "plone.app.users",
+    "plone.app.uuid",
+    "plone.app.viewletmanager",
+    "plone.app.vocabularies",
+    "plone.app.workflow",
+    "plone.app.z3cform >= 4.1.0",
+    "plone.autoform",
+    "plone.autoinclude",
+    "plone.base >= 4.0.0a1",
+    "plone.browserlayer",
+    "plone.contentrules",
+    "plone.dexterity",
+    "plone.folder",
+    "plone.formwidget.namedfile",
+    "plone.i18n",
+    "plone.indexer",
+    "plone.intelligenttext",
+    "plone.keyring",
+    "plone.locking",
+    "plone.memoize",
+    "plone.namedfile",
+    "plone.outputfilters",
+    "plone.portlet.collection",
+    "plone.portlet.static",
+    "plone.portlets",
+    "plone.protect",
+    "plone.resource",
+    "plone.rfc822",
+    "plone.schema",
+    "plone.session",
+    "plone.staticresources",
+    "plone.subrequest",
+    "plone.theme",
+    "plone.uuid",
+    "plonetheme.barceloneta",
+    "webresource>=1.2",
+    "z3c.caching",
+    "z3c.form",
+    "z3c.relationfield",
+    "zc.relation",
+    "zope.app.locales",
+    "zope.cachedescriptors",
+    "zope.deferredimport",
+    "zope.deprecation",
+    "zope.i18n",
+    "zope.i18nmessageid",
+    "zope.intid",
+    "zope.ramcache",
+]
+keywords = [
+    "Plone",
+    "CMF",
+    "Python",
+    "Zope",
+    "CMS",
+    "Webapplication",
+]
+
+[project.optional-dependencies]
+test = [
+    "Products.CMFPlacefulWorkflow",
+    "lxml",
+    "plone.app.robotframework",
+    "plone.app.testing",
+    "plone.app.textfield",
+    "plone.testing",
+    "robotframework-debuglibrary",
+    "robotsuite",
+    "zope.globalrequest",
+]
+
+[project.urls]
+Homepage = "https://plone.org"
+Documentation = "https://6.docs.plone.org"
+Source = "https://github.com/plone/Products.CMFPlone"
+Issues = "https://github.com/plone/plone.org/Products.CMFPlone"
+Forum = "https://community.plone.org/"
+Chat = "https://discord.gg/zFY3EBbjaj"
+Mastodon = "https://plone.social/@plone"
+"X (formerly Twitter)" = "https://x.com/plone"
+Videos = "https://youtube.com/@plonecms"
+Sponsor = "https://github.com/sponsors/plone"
+Changelog = "https://github.com/plone/Products.CMFPlone/blob/master/CHANGES.md"
+
+[tool.setuptools.dynamic]
+readme = {file = ["README.md", "CHANGES.md"], content-type = "text/markdown"}
+# END-MARKER-MANUAL-CONFIG
+
 [tool.towncrier]
 directory = "news/"
 filename = "CHANGES.md"
