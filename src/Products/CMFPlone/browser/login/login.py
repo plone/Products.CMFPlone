@@ -85,7 +85,7 @@ class LoginForm(form.EditForm):
         """Handle login on this portal where login is external."""
         next_ = self.request.get("next", None)
         came_from = self.request.get("came_from")
-        urlparts = [part for part in parse.urlparse(url)]
+        urlparts = [*parse.urlparse(url)]
         qs = dict(parse.parse_qsl(urlparts[4]))
         portal_url = getToolByName(self.context, "portal_url")
         if next_ is not None and not portal_url.isURLInPortal(next_):
