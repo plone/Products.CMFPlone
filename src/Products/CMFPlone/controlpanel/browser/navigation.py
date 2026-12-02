@@ -1,10 +1,11 @@
-from plone.app.registry.browser import controlpanel
+from plone.app.layout.controlpanels.registry import ControlPanelFormWrapper
+from plone.app.layout.controlpanels.registry import RegistryEditForm
 from plone.base import PloneMessageFactory as _
 from plone.base.interfaces import INavigationSchema
 from z3c.form.browser.checkbox import CheckBoxFieldWidget
 
 
-class NavigationControlPanelForm(controlpanel.RegistryEditForm):
+class NavigationControlPanelForm(RegistryEditForm):
     id = "NavigationControlPanel"
     label = _("Navigation Settings")
     description = _(
@@ -23,5 +24,5 @@ class NavigationControlPanelForm(controlpanel.RegistryEditForm):
         self.fields["workflow_states_to_show"].widgetFactory = CheckBoxFieldWidget
 
 
-class NavigationControlPanel(controlpanel.ControlPanelFormWrapper):
+class NavigationControlPanel(ControlPanelFormWrapper):
     form = NavigationControlPanelForm

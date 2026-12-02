@@ -1,4 +1,5 @@
-from plone.app.registry.browser import controlpanel
+from plone.app.layout.controlpanels.registry import ControlPanelFormWrapper
+from plone.app.layout.controlpanels.registry import RegistryEditForm
 from plone.base import PloneMessageFactory as _
 from plone.base.interfaces import ISearchSchema
 from z3c.form.browser.checkbox import CheckBoxFieldWidget
@@ -6,7 +7,7 @@ from zope.component import queryUtility
 from zope.schema.interfaces import IVocabularyFactory
 
 
-class SearchControlPanelForm(controlpanel.RegistryEditForm):
+class SearchControlPanelForm(RegistryEditForm):
     id = "SearchControlPanel"
     label = _("Search Settings")
     schema = ISearchSchema
@@ -48,5 +49,5 @@ class SearchControlPanelForm(controlpanel.RegistryEditForm):
         )
 
 
-class SearchControlPanel(controlpanel.ControlPanelFormWrapper):
+class SearchControlPanel(ControlPanelFormWrapper):
     form = SearchControlPanelForm

@@ -1,4 +1,4 @@
-from plone.app.registry.browser import controlpanel
+from plone.app.layout.controlpanels.registry import RegistryEditForm
 from plone.base import PloneMessageFactory as _
 from plone.base.interfaces import IFilterSchema
 from plone.z3cform import layout
@@ -7,7 +7,7 @@ from Products.statusmessages.interfaces import IStatusMessage
 from z3c.form import button
 
 
-class FilterControlPanel(controlpanel.RegistryEditForm):
+class FilterControlPanel(RegistryEditForm):
     id = "FilterControlPanel"
     label = _("HTML Filtering Settings")
     description = _(

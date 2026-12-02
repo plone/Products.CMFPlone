@@ -1,6 +1,7 @@
 from Acquisition import aq_inner
 from collections import defaultdict
-from plone.app.registry.browser import controlpanel
+from plone.app.layout.controlpanels.registry import ControlPanelFormWrapper
+from plone.app.layout.controlpanels.registry import RegistryEditForm
 from plone.base import PloneMessageFactory as _
 from plone.base.interfaces import ISecuritySchema
 from Products.CMFCore.utils import getToolByName
@@ -13,14 +14,14 @@ import logging
 logger = logging.getLogger("Products.CMFPlone")
 
 
-class SecurityControlPanelForm(controlpanel.RegistryEditForm):
+class SecurityControlPanelForm(RegistryEditForm):
     id = "SecurityControlPanel"
     label = _("Security Settings")
     schema = ISecuritySchema
     schema_prefix = "plone"
 
 
-class SecurityControlPanel(controlpanel.ControlPanelFormWrapper):
+class SecurityControlPanel(ControlPanelFormWrapper):
     form = SecurityControlPanelForm
 
 
