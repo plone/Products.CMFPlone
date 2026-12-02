@@ -1,5 +1,9 @@
 from Acquisition import aq_base
 from borg.localrole.utils import replace_local_role_manager
+from importlib.resources import files
+from OFS.Folder import Folder
+from OFS.Folder import manage_addFolder
+from OFS.Image import manage_addFile
 from plone.base.interfaces import IMigrationTool
 from plone.base.interfaces.resources import OVERRIDE_RESOURCE_DIRECTORY_NAME
 from plone.registry.interfaces import IRegistry
@@ -15,6 +19,10 @@ from zope.component import queryUtility
 from zope.component.hooks import getSite
 from zope.i18n.locales import LoadLocaleError
 from zope.i18n.locales import locales
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def addCacheHandlers(portal):
@@ -33,6 +41,30 @@ def addCacheHandlers(portal):
             if not isinstance(unwrapped, mgr_class):
                 del portal[mgr_id]
                 portal[mgr_id] = mgr_class(mgr_id)
+
+
+def ensure_security_txt(site):
+    """Create a ZMI-editable security.txt in a Zope folder at the site root."""
+    # Look up children locally: a parent Zope folder may have its own policy.
+    folder = site.get(".well-known", None)
+    if folder is None:
+        manage_addFolder(site, ".well-known")
+        folder = site.get(".well-known")
+    elif not isinstance(aq_base(folder), Folder):
+        logger.warning("Skipping security.txt because .well-known is already in use.")
+        return
+
+    if "security.txt" in folder.objectIds():
+        # Do not touchh the file if it is already there.
+        return
+
+    default = files("Products.CMFPlone").joinpath("security.txt")
+    manage_addFile(
+        folder,
+        "security.txt",
+        file=default.read_bytes(),
+        content_type="text/plain; charset=utf-8",
+    )
 
 
 def purgeProfileVersions(portal):
@@ -141,6 +173,7 @@ def importFinalSteps(context):
     assignTitles(site)
     replace_local_role_manager(site)
     addCacheHandlers(site)
+    ensure_security_txt(site)
 
     first_weekday_setup(context)
     timezone_setup(context)

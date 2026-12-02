@@ -1,0 +1,14 @@
+# Security disclosure policy and contact details for Plone (plone.org)
+# Format follows RFC 9116 (https://www.rfc-editor.org/rfc/rfc9116)
+
+# Primary confidential reporting channel for the Plone Security Team.
+# Please do not report security vulnerabilities on public issue trackers.
+Contact: mailto:security@plone.org
+
+# Review the policy and renew this date before it expires.
+# Historical note: Plone 0.1 was released on 2001-10-04
+Expires: 2027-10-04T12:00:00.000Z
+
+Policy: https://plone.org/security/report
+Acknowledgments: https://plone.org/security
+Preferred-Languages: en

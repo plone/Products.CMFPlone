@@ -905,6 +905,11 @@ class TestPortalCreation(PloneTestCase.PloneTestCase):
         view = ExportStepsView(self.setup, None)
         self.assertEqual([i["id"] for i in view.invalidSteps()], [])
 
+    def test_well_known_created(self):
+        # The .well-known folder should be created
+        security_txt = self.portal.restrictedTraverse(".well-known/security.txt")
+        self.assertIn(b"Contact: mailto:security@plone.org\n", security_txt.data)
+
 
 class TestPortalBugs(PloneTestCase.PloneTestCase):
     def afterSetUp(self):
