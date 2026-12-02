@@ -2,7 +2,7 @@ from AccessControl import getSecurityManager
 from Acquisition import aq_inner
 from App.config import getConfiguration
 from importlib.metadata import distribution
-from plone.app.registry.browser import controlpanel
+from plone.app.layout.controlpanels.registry import RegistryEditForm
 from plone.base.interfaces.controlpanel import IMailSchema
 from plone.memoize.instance import memoize
 from plone.registry.interfaces import IRegistry
@@ -23,7 +23,7 @@ except ImportError:
     HAS_PAE = False
 
 
-class OverviewControlPanel(controlpanel.RegistryEditForm):
+class OverviewControlPanel(RegistryEditForm):
     template = ViewPageTemplateFile("overview.pt")
 
     base_category = "controlpanel"

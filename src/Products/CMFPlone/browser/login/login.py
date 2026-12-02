@@ -1,6 +1,6 @@
 from .utils import has_logged_in
 from functools import cached_property
-from plone.app.users.browser.passwordpanel import PasswordPanel
+from plone.app.layout.users.passwordpanel import PasswordPanel
 from plone.base import PloneMessageFactory as _
 from plone.base.interfaces import IForcePasswordChange
 from plone.base.interfaces import IInitialLogin

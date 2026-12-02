@@ -1,4 +1,5 @@
-from plone.app.registry.browser import controlpanel
+from plone.app.layout.controlpanels.registry import ControlPanelFormWrapper
+from plone.app.layout.controlpanels.registry import RegistryEditForm
 from plone.app.z3cform.widgets.select import Select2FieldWidget
 from plone.base.interfaces.syndication import ISiteSyndicationSettings
 from Products.CMFCore.utils import getToolByName
@@ -9,7 +10,7 @@ from zope.i18nmessageid import MessageFactory
 _ = MessageFactory("plone")
 
 
-class SyndicationControlPanelForm(controlpanel.RegistryEditForm):
+class SyndicationControlPanelForm(RegistryEditForm):
     schema = ISiteSyndicationSettings
     label = _("Syndication Settings")
     description = _("Default syndication settings.")
@@ -98,5 +99,5 @@ class SyndicationControlPanelForm(controlpanel.RegistryEditForm):
         self.request.response.redirect(self.request.getURL())
 
 
-class SyndicationControlPanel(controlpanel.ControlPanelFormWrapper):
+class SyndicationControlPanel(ControlPanelFormWrapper):
     form = SyndicationControlPanelForm

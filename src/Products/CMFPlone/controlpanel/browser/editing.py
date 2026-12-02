@@ -1,10 +1,11 @@
-from plone.app.registry.browser import controlpanel
+from plone.app.layout.controlpanels.registry import ControlPanelFormWrapper
+from plone.app.layout.controlpanels.registry import RegistryEditForm
 from plone.base import PloneMessageFactory as _
 from plone.base.interfaces import IEditingSchema
 from z3c.form import interfaces
 
 
-class EditingControlPanelForm(controlpanel.RegistryEditForm):
+class EditingControlPanelForm(RegistryEditForm):
     id = "EditingControlPanel"
     label = _("Editing Settings")
     schema = IEditingSchema
@@ -16,5 +17,5 @@ class EditingControlPanelForm(controlpanel.RegistryEditForm):
         self.widgets["available_editors"].mode = interfaces.HIDDEN_MODE
 
 
-class EditingControlPanel(controlpanel.ControlPanelFormWrapper):
+class EditingControlPanel(ControlPanelFormWrapper):
     form = EditingControlPanelForm
