@@ -103,12 +103,15 @@ class TestControlPanel(unittest.TestCase):
         # Each case is a subtest, so when one case fails, the others still run.
         for case in VERSION_WARNING_CASES:
             with self.subTest(**case):
-                with mock.patch(
-                    "Products.CMFPlone.controlpanel.browser.overview.sys",
-                    new=MockSys(3, case["py"]),
-                ), mock.patch(
-                    "Products.CMFPlone.controlpanel.browser.overview.date",
-                    new=MockDate(case["today"]),
+                with (
+                    mock.patch(
+                        "Products.CMFPlone.controlpanel.browser.overview.sys",
+                        new=MockSys(3, case["py"]),
+                    ),
+                    mock.patch(
+                        "Products.CMFPlone.controlpanel.browser.overview.date",
+                        new=MockDate(case["today"]),
+                    ),
                 ):
                     self.check_version_warnings(case["python"], case["security"])
 
