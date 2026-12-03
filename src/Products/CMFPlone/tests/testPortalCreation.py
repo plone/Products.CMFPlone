@@ -244,7 +244,7 @@ class TestPortalCreation(PloneTestCase.PloneTestCase):
     def testNewsCollection(self):
         # News collection is in place as default view and has a criterion to
         # show only News Items, and uses the folder_summary_view.
-        self.assertEqual(["aggregator"], [i for i in self.portal.news.objectIds()])
+        self.assertEqual(["aggregator"], [*self.portal.news.objectIds()])
         collection = getattr(self.portal.news, "aggregator")
         self.assertEqual(collection._getPortalTypeName(), "Collection")
         query = collection.query
@@ -269,7 +269,7 @@ class TestPortalCreation(PloneTestCase.PloneTestCase):
     def testEventsCollection(self):
         # Events collection is in place as default view and has criterion to
         # show only future Events Items.
-        self.assertEqual(["aggregator"], [i for i in self.portal.events.objectIds()])
+        self.assertEqual(["aggregator"], [*self.portal.events.objectIds()])
         collection = getattr(self.portal.events, "aggregator")
         self.assertEqual(collection._getPortalTypeName(), "Collection")
         query = collection.query
