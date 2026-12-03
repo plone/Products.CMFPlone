@@ -49,6 +49,7 @@ setup(
     include_package_data=True,
     zip_safe=False,
     install_requires=[
+        "AccessControl>=7.6",
         "borg.localrole",
         "five.customerize",
         "five.intid",

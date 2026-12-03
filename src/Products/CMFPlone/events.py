@@ -1,3 +1,5 @@
+from AccessControl.SecurityInfo import check_dangerous_modules
+from AccessControl.SecurityInfo import freeze_security_declarations
 from plone.base.interfaces import IReorderedEvent
 from plone.base.interfaces import ISiteManagerCreatedEvent
 from plone.base.utils import get_installer
@@ -45,24 +47,14 @@ def _checkSecurityDeclarations(event):
     After this, no code can make more modules, classes or types accessible
     from restricted code, for example with allow_module or allow_class.
 
-    This needs AccessControl 7.6+.  Plone 6.2 pins AccessControl 7.7 for
-    Python 3.11+, but 7.4 for Python 3.10, because 7.6 dropped 3.10.
-    So we catch an ImportError.
+    This needs AccessControl 7.6+.
     """
-    try:
-        from AccessControl.SecurityInfo import check_dangerous_modules
-        from AccessControl.SecurityInfo import freeze_security_declarations
-    except ImportError:
-        # AccessControl is too old.
-        # TODO Remove try/except once we require AccessControl 7.6+.
-        return
-
     # The standard dangerous modules are checked by the freeze.
     # We check a few extra ones that are not relevant for Zope.
     check_dangerous_modules({"plone.api.env", "plone.protect"})
 
-    # Zope 6.3 will already call freeze_security_declarations.
+    # Zope 6.4 will already call freeze_security_declarations.
     # In that case our own call will do nothing, which is fine.
-    # As long as we still use Zope 6.2, we should keep this line.
-    # TODO Remove once we use Zope 6.3.
+    # As long as we still use Zope 6.3, we should keep this line.
+    # TODO Remove once we use Zope 6.4.
     freeze_security_declarations()
