@@ -12,7 +12,7 @@ from ZODB.POSException import ConflictError
 
 
 class RestrictedPythonTest(TestCase):
-    layer = zope.WSGI_SERVER
+    layer = zope.FUNCTIONAL_TESTING
 
     def setUp(self):
         self.app = self.layer["app"]
