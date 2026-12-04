@@ -1,3 +1,4 @@
+from AccessControl.SecurityInfo import check_dangerous_modules
 from plone.base.interfaces import IReorderedEvent
 from plone.base.interfaces import ISiteManagerCreatedEvent
 from plone.base.utils import get_installer
@@ -37,3 +38,17 @@ def removeBase(event):
     https://dev.plone.org/ticket/13705
     """
     event.request.response.base = None
+
+
+def _checkSecurityDeclarations(event):
+    """Check security declarations.
+
+    AccessControl 7.6 adds a function to freeze security declarations.
+    Zope 6.3 calls this once the WSGI server has fully started.
+    After this, no code can make more modules, classes or types accessible
+    from restricted code, for example with allow_module or allow_class.
+
+    The standard dangerous modules are checked by the freeze.
+    We check a few extra ones that are not relevant for Zope.
+    """
+    check_dangerous_modules({"plone.api.env", "plone.protect"})
