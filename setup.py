@@ -49,6 +49,7 @@ setup(
     include_package_data=True,
     zip_safe=False,
     install_requires=[
+        "AccessControl>=7.6",
         "borg.localrole",
         "five.customerize",
         "five.intid",
@@ -122,7 +123,7 @@ setup(
         "z3c.form",
         "z3c.relationfield",
         "zc.relation",
-        "Zope[wsgi] >= 5.0",
+        "Zope[wsgi] >= 6.4",
         "zope.app.locales >= 3.6.0",
         "zope.cachedescriptors",
         "zope.deferredimport",
