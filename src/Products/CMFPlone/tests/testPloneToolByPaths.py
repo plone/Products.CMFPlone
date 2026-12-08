@@ -9,7 +9,11 @@ tools) do no permission checks of their own when called from Python.
 from AccessControl import Unauthorized
 from io import BytesIO
 from plone.app.testing import TEST_USER_ID
+from plone.app.testing import TEST_USER_NAME
+from plone.app.testing import TEST_USER_PASSWORD
+from Products.CMFPlone.PloneTool import PloneTool
 from Products.CMFPlone.tests import PloneTestCase
+from ZPublisher import zpublish_mark
 
 import transaction
 import warnings
@@ -36,10 +40,13 @@ class TestByPathsSecurity(PloneTestCase.PloneTestCase):
     def _rename(self, paths, new_ids, **kw):
         return self.utils.renameObjectsByPaths(paths, new_ids, [""] * len(paths), **kw)
 
-    def _anonymous_post(self, method, query):
-        """POST to plone_utils as an anonymous visitor, with a valid token."""
+    def _post(self, method, query, basic=None):
+        """POST to plone_utils with a valid token.
+
+        Without basic credentials, this is done as an anonymous visitor.
+        """
         token = (
-            self.publish(f"/{self.portal_id}/@@authenticator/token")
+            self.publish(f"/{self.portal_id}/@@authenticator/token", basic=basic)
             .getBody()
             .decode()
             .strip()
@@ -48,10 +55,14 @@ class TestByPathsSecurity(PloneTestCase.PloneTestCase):
         data = BytesIO(f"{query}&_authenticator={token}".encode())
         return self.publish(
             f"/{self.portal_id}/plone_utils/{method}",
+            basic=basic,
             env={},
             request_method="POST",
             stdin=data,
         )
+
+    def _anonymous_post(self, method, query):
+        return self._post(method, query)
 
     def _targets(self):
         return {
@@ -62,6 +73,36 @@ class TestByPathsSecurity(PloneTestCase.PloneTestCase):
             "doc": lambda: "doc" in self.portal.objectIds(),
             "news": lambda: "news" in self.portal.objectIds(),
         }
+
+    # These methods are only for use from Python, not through the web.
+
+    def test_not_publishable(self):
+        for method in (
+            "deleteObjectsByPaths",
+            "renameObjectsByPaths",
+            "acquireLocalRoles",
+        ):
+            with self.subTest(method=method):
+                self.assertIs(zpublish_mark(getattr(PloneTool, method)), False)
+
+    def test_not_publishable_for_manager(self):
+        self.setRoles(["Manager"])
+        credentials = f"{TEST_USER_NAME}:{TEST_USER_PASSWORD}"
+        for method, query in (
+            ("deleteObjectsByPaths", "paths:list=news"),
+            (
+                "renameObjectsByPaths",
+                "paths:list=news&new_ids:list=renamed&new_titles:list=",
+            ),
+            ("acquireLocalRoles", "obj=news&status:int=0"),
+        ):
+            with self.subTest(method=method):
+                response = self._post(method, query, basic=credentials)
+                # The publisher raises Forbidden, which it reports as
+                # 404 Not Found, so as not to reveal that the method exists.
+                self.assertEqual(response.getStatus(), 404)
+                transaction.begin()
+                self.assertIn("news", self.portal.objectIds())
 
     # deleteObjectsByPaths
 
