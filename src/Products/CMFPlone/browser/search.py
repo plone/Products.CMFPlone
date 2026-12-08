@@ -1,4 +1,5 @@
 from DateTime import DateTime
+from DateTime.interfaces import DateTimeError
 from plone.app.contentlisting.interfaces import IContentListing
 from plone.base.batch import Batch
 from plone.base.interfaces import INavigationRoot
@@ -9,6 +10,7 @@ from plone.base.utils import munge_search_term as _munge_search_term
 from plone.base.utils import safe_int
 from plone.registry.interfaces import IRegistry
 from Products.CMFCore.utils import getToolByName
+from Products.ZCatalog.Catalog import CatalogError
 from Products.ZCTextIndex.ParseTree import ParseError
 from zope.cachedescriptors.property import Lazy as lazy_property
 from zope.component import getMultiAdapter
@@ -25,6 +27,16 @@ import json
 _ = MessageFactory("plone")
 
 EVER = DateTime("1970-01-03")
+
+# Raised by the catalog and its indexes for query values they cannot use.
+QUERY_ERRORS = (
+    AttributeError,
+    CatalogError,
+    DateTimeError,
+    ParseError,
+    TypeError,
+    ValueError,
+)
 
 deprecated(
     "Moved to plone.base.utils. Import from there instead "
@@ -60,7 +72,7 @@ class Search(BrowserView):
             catalog = getToolByName(self.context, "portal_catalog")
             try:
                 results = catalog(**query)
-            except ParseError:
+            except QUERY_ERRORS:
                 return []
 
         if use_content_listing:
@@ -131,7 +143,7 @@ class Search(BrowserView):
         """Is this request parameter usable in a catalog query?"""
         if key == "SearchableText":
             return isinstance(value, str)
-        index = catalog._catalog.indexes.get(key)
+        index = catalog.Indexes.get(key)
         if index is None or not hasattr(value, "keys"):
             return True
         # A record, for example ``created.query:record``.

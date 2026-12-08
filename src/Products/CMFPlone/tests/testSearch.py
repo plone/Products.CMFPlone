@@ -376,6 +376,15 @@ class TestWrongShapedParameters(unittest.TestCase):
         "SearchableText=spam&perPage=1&perPage=2&page=1&page=2",
         "SearchableText=spam&perPage=0&page=0",
         "SearchableText=spam&perPage=-1&page=-1",
+        "modified=text",
+        "SearchableText=spam&effective=text",
+        "SearchableText=spam&effective.query:record=text&effective.range:record=min",
+        "Subject.query:record=spam&Subject.operator:record=text",
+        "SearchableText=spam&sort_on=text",
+        "SearchableText=spam&sort_on=SearchableText",
+        "SearchableText=spam&sort_limit=text",
+        "SearchableText=spam&path.query:record=/&path.depth:record=text",
+        "start=text",
     )
 
     def setUp(self):
