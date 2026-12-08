@@ -34,19 +34,6 @@ class AuthenticatorTestCase(PloneTestCase):
         )
         self.assertEqual(response.getStatus(), status)
 
-    def test_PloneTool_deleteObjectsByPaths(self):
-        self.assertTrue(self.portal.get("news", None))
-        self.checkAuthenticator("/plone_utils/deleteObjectsByPaths", "paths:list=news")
-        self.assertFalse(self.portal.get("news", None))
-
-    def test_PloneTool_renameObjectsByPaths(self):
-        self.assertFalse(self.portal.get("foo", None))
-        self.checkAuthenticator(
-            "/plone_utils/renameObjectsByPaths",
-            "paths:list=events&new_ids:list=foo&new_titles:list=Foo",
-        )
-        self.assertTrue(self.portal.get("foo", None))
-
     def test_RegistrationTool_editMember(self):
         self.checkAuthenticator(
             "/portal_registration/editMember",

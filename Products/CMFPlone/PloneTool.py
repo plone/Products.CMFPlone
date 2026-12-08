@@ -56,6 +56,7 @@ from zope.deprecation import deprecate
 from zope.event import notify
 from zope.interface import implementer
 from zope.lifecycleevent import ObjectModifiedEvent
+from ZPublisher import zpublish
 
 import re
 import sys
@@ -802,7 +803,10 @@ class PloneTool(PloneBaseTool, UniqueObject, SimpleItem):
         # Reindex the whole stuff.
         obj.reindexObjectSecurity()
 
-    acquireLocalRoles = postonly(acquireLocalRoles)
+    # Only for use from Python, not through the web.  postonly and protect
+    # give the method a docstring, which would make it publishable,
+    # so we need to explicitly mark it as not publishable.
+    acquireLocalRoles = zpublish(False)(postonly(acquireLocalRoles))
 
     @security.public
     def isLocalRoleAcquired(self, obj):
@@ -1011,7 +1015,12 @@ class PloneTool(PloneBaseTool, UniqueObject, SimpleItem):
     # every object: manage_delObjects of a container that is not Plone
     # content (the Zope root, a portal tool) does no checks when called
     # from Python.
+    # Only for use from Python, not through the web.  postonly and protect
+    # give the method a docstring, which would make it publishable,
+    # so we need to explicitly mark it as not publishable.  zpublish must
+    # be the outermost decorator, because the others create a new function.
     @security.public
+    @zpublish(False)
     @protect(CheckAuthenticator)
     @postonly
     def deleteObjectsByPaths(self, paths, handle_errors=True, REQUEST=None):
@@ -1097,7 +1106,8 @@ class PloneTool(PloneBaseTool, UniqueObject, SimpleItem):
         transaction_note("Renamed %s" % str(success.keys()))
         return success, failure
 
-    renameObjectsByPaths = postonly(renameObjectsByPaths)
+    # Only for use from Python, not through the web: see deleteObjectsByPaths.
+    renameObjectsByPaths = zpublish(False)(postonly(renameObjectsByPaths))
 
 
 InitializeClass(PloneTool)
