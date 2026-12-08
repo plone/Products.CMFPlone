@@ -29,9 +29,11 @@ from plone.base.utils import transaction_note
 from plone.protect import CheckAuthenticator
 from plone.protect import protect
 from plone.registry.interfaces import IRegistry
+from Products.CMFCore.interfaces import IContentish
 from Products.CMFCore.interfaces import IDublinCore
 from Products.CMFCore.interfaces import IMutableDublinCore
 from Products.CMFCore.permissions import AccessContentsInformation
+from Products.CMFCore.permissions import DeleteObjects
 from Products.CMFCore.permissions import ManagePortal
 from Products.CMFCore.permissions import ManageUsers
 from Products.CMFCore.permissions import ModifyPortalContent
@@ -66,6 +68,27 @@ _icons = {}
 CEILING_DATE = DateTime(2500, 0)  # never expires
 FLOOR_DATE = __FLOOR_DATE = DateTime(1970, 0)  # always effective
 BAD_CHARS = bad_id.__self__.findall
+
+
+def _check_content_permission(portal, obj, permission, path):
+    """Raise Unauthorized unless obj is content inside the portal (not the
+    portal itself) on which the current user has the given permission.
+
+    Used by the methods that act on objects given by path: the containers
+    cannot be trusted to check permissions themselves, because
+    OFS.ObjectManager does no checks when it is called from Python.
+    """
+    if IContentish.providedBy(obj):
+        portal_path = portal.getPhysicalPath()
+        obj_path = obj.getPhysicalPath()
+        if (
+            len(obj_path) > len(portal_path)
+            and obj_path[: len(portal_path)] == portal_path
+            and getSecurityManager().checkPermission(permission, obj)
+        ):
+            return
+    raise Unauthorized(f"You are not allowed to change {path}")
+
 
 # max 63 chars per label in domains, see RFC1035
 EMAIL_RE = re.compile(
@@ -984,8 +1007,10 @@ class PloneTool(PloneBaseTool, UniqueObject, SimpleItem):
         return None
 
     # This is public because we don't know what permissions the user
-    # has on the objects to be deleted.  The restrictedTraverse and
-    # manage_delObjects calls should handle permission checks for us.
+    # has on the objects to be deleted.  The permission is checked here for
+    # every object: manage_delObjects of a container that is not Plone
+    # content (the Zope root, a portal tool) does no checks when called
+    # from Python.
     @security.public
     @protect(CheckAuthenticator)
     @postonly
@@ -1008,6 +1033,7 @@ class PloneTool(PloneBaseTool, UniqueObject, SimpleItem):
                 sp = transaction.savepoint(optimistic=True)
             try:
                 obj = traverse(path)
+                _check_content_permission(portal, obj, DeleteObjects, path)
                 obj_parent = aq_parent(aq_inner(obj))
                 obj_parent.manage_delObjects([obj.getId()])
                 success.append(f"{obj.getId()} ({path})")
@@ -1040,6 +1066,7 @@ class PloneTool(PloneBaseTool, UniqueObject, SimpleItem):
                 sp = transaction.savepoint(optimistic=True)
             try:
                 obj = traverse(path, None)
+                _check_content_permission(portal, obj, ModifyPortalContent, path)
                 obid = obj.getId()
                 title = obj.Title()
                 change_title = new_title and title != new_title
