@@ -23,8 +23,10 @@ from zope.schema.interfaces import IVocabularyFactory
 from ZTUtils import make_query
 
 import json
+import logging
 
 _ = MessageFactory("plone")
+logger = logging.getLogger(__name__)
 
 EVER = DateTime("1970-01-03")
 
@@ -72,7 +74,14 @@ class Search(BrowserView):
             catalog = getToolByName(self.context, "portal_catalog")
             try:
                 results = catalog(**query)
-            except QUERY_ERRORS:
+            except QUERY_ERRORS as error:
+                # Usually a malformed request, but it could be a bug in an index:
+                # one line in the log, without a traceback.
+                logger.info(
+                    "No search results, the catalog cannot use the query: %s: %s",
+                    type(error).__name__,
+                    error,
+                )
                 return []
 
         if use_content_listing:

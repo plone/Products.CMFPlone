@@ -408,6 +408,19 @@ class TestWrongShapedParameters(unittest.TestCase):
         self.assertIn('<ol class="searchResults', self.browser.contents)
         self.assertIn('start="1"', self.browser.contents)
 
+    def test_unusable_query_is_logged(self):
+        # A query the catalog cannot use gives no results and one line in the
+        # log, so that a bug in an index does not go unnoticed.
+        with self.assertLogs("Products.CMFPlone.browser.search", "INFO") as logs:
+            self.browser.open(
+                self.layer["portal"].absolute_url()
+                + "/@@ajax-search?SearchableText=spam&sort_limit=text"
+            )
+        self.assertEqual(json.loads(self.browser.contents)["total"], 0)
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn("the catalog cannot use the query", logs.output[0])
+        self.assertIsNone(logs.records[0].exc_info)
+
     def test_valid_created_query_still_filters(self):
         portal_url = self.layer["portal"].absolute_url()
         self.browser.open(
