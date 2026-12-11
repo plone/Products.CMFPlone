@@ -49,6 +49,7 @@ from Products.CMFPlone.log import log_exc
 from Products.CMFPlone.PloneBaseTool import PloneBaseTool
 from Products.statusmessages.interfaces import IStatusMessage
 from urllib import parse
+from zExceptions import NotFound
 from ZODB.POSException import ConflictError
 from zope.component import getUtility
 from zope.component import queryAdapter
@@ -1075,6 +1076,10 @@ class PloneTool(PloneBaseTool, UniqueObject, SimpleItem):
                 sp = transaction.savepoint(optimistic=True)
             try:
                 obj = traverse(path, None)
+                if obj is None:
+                    # Not refused: the path does not exist, or the user
+                    # cannot see the object.
+                    raise NotFound(path)
                 _check_content_permission(portal, obj, ModifyPortalContent, path)
                 obid = obj.getId()
                 title = obj.Title()
