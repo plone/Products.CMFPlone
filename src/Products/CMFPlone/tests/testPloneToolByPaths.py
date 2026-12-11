@@ -13,6 +13,7 @@ from plone.app.testing import TEST_USER_NAME
 from plone.app.testing import TEST_USER_PASSWORD
 from Products.CMFPlone.PloneTool import PloneTool
 from Products.CMFPlone.tests import PloneTestCase
+from zExceptions import NotFound
 from ZPublisher import zpublish_mark
 
 import transaction
@@ -202,6 +203,16 @@ class TestByPathsSecurity(PloneTestCase.PloneTestCase):
         success, failure = self._rename(["doc"], ["doc-renamed"])
         self.assertEqual(failure, {})
         self.assertIn("doc-renamed", self.portal.objectIds())
+
+    def test_rename_missing_path(self):
+        # A path that does not exist is reported as not found,
+        # not as refused.
+        self.setRoles(["Manager"])
+        success, failure = self._rename(["missing"], ["renamed"])
+        self.assertEqual(success, {})
+        self.assertIsInstance(failure["missing"], NotFound)
+        with self.assertRaises(NotFound):
+            self._rename(["missing"], ["renamed"], handle_errors=False)
 
     def test_rename_member_without_permission(self):
         success, failure = self._rename(["doc"], ["doc-renamed"])
