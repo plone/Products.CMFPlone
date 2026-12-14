@@ -404,7 +404,7 @@ class CatalogTool(PloneBaseTool, BaseTool):
         user = _getAuthenticatedUser(self)
         kw["allowedRolesAndUsers"] = self._listAllowedRolesAndUsers(user)
         kw.pop("allowedRolesAndUsers_range", None)
-        if query:
+        if isinstance(query, dict):
             query.pop("allowedRolesAndUsers_range", None)
 
         if not show_inactive and not self.allow_inactive(kw):
