@@ -15,6 +15,51 @@
 
 <!-- towncrier release notes start -->
 
+## 6.2.4 (2026-12-15)
+
+
+### Breaking changes
+
+- Require 3.11 as minimum Python version to align with Zope 6.4.
+  Python 3.10 reached is EOL, so 3.11 is the oldest release still receiving security patches.
+  @ale-rt #4326
+
+
+### New features
+
+- Require Zope 6.4+ and AccessControl 7.6+ to freeze security declarations when Zope has started.
+  After this, no code can make more modules, classes or types accessible from restricted code, for example with `allow_module` or `allow_class`.
+  Dangerous modules like `os` and `subprocess` that are fully accessible from restricted code are logged as a warning.
+  Besides the dangerous modules that `AccessControl` checks, Plone also checks `plone.api.env`, which can switch to another user or roles, and `plone.protect`, which can disable CSRF protection.
+  @mauritsvanrees 
+
+
+### Bug fixes
+
+- Check permissions in `plone_utils.deleteObjectsByPaths` and `plone_utils.renameObjectsByPaths`: they now only act on content inside the site on which the current user has the `Delete objects` or `Modify portal content` permission.
+  These methods and `plone_utils.acquireLocalRoles` can no longer be called through the web: they are only meant to be called from Python code.  @mamico 
+- Prevent bypassing the access control for restricted catalog queries.
+  This fixes https://github.com/plone/Products.CMFPlone/security/advisories/GHSA-r838-823j-rv6g
+  @davisagli 
+
+
+### Internal
+
+- Remove module security declarations for `urllib.unquote` and `StringIO.StringIO`.
+  These only existed in Python 2.
+  @mauritsvanrees 
+- Update configuration files @plone 
+- Updated metadata version to 6207.  @mauritsvanrees 
+
+
+### Tests
+
+- Split the robot scenario "Change default content item of a folder overlay closes" into three tests, so a page reload after saving no longer interrupts the next navigation.  @petschki #4401
+- Make the image scales metadata test pass both with and without the larger scale that plone.namedfile keeps since plone/plone.namedfile#238.
+  [jladage] 
+- Run restricted Python security declaration tests in the functional test layer so they can initialize products before Zope 6.4 freezes security declarations at WSGI startup.
+  @ale-rt 
+
 ## 6.2.3 (2026-11-10)
 
 

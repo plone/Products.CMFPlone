@@ -1,3 +1,0 @@
-Prevent bypassing the access control for restricted catalog queries.
-This fixes https://github.com/plone/Products.CMFPlone/security/advisories/GHSA-r838-823j-rv6g
-@davisagli
