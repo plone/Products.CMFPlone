@@ -106,7 +106,7 @@ setup(
         "setuptools>=36.2",
         "plone.autoinclude",
         "webresource>=1.2",
-        "Zope[wsgi] >= 5.0",
+        "Zope[wsgi] >= 5.10",
         "zope.app.locales >= 3.6.0",
         "zope.cachedescriptors",
         "zope.deferredimport",
