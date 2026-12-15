@@ -325,9 +325,14 @@ class TestSection(SearchTestCase):
         )
 
         # unquoted multi substring search
-        # munged to "egg* AND spa*" - both get wildcard, matches "eggs" + "spam"
+        # munged to "eggs* AND spa*": terms with 4+ characters and the last term
+        # get a wildcard
         self.assertEqual(
-            view.results(query=dict(SearchableText="egg spa")).sequence_length, 12
+            view.results(query=dict(SearchableText="eggs spa")).sequence_length, 12
+        )
+        # munged to "egg AND spa*": "egg" is too short for a wildcard
+        self.assertEqual(
+            view.results(query=dict(SearchableText="egg spa")).sequence_length, 0
         )
 
         # weird input
