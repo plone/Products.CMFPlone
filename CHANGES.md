@@ -15,6 +15,23 @@
 
 <!-- towncrier release notes start -->
 
+## 6.0.17 (2026-12-15)
+
+
+### Bug fixes:
+
+- Check permissions in `plone_utils.deleteObjectsByPaths` and `plone_utils.renameObjectsByPaths`: they now only act on content inside the site on which the current user has the `Delete objects` or `Modify portal content` permission.
+  These methods and `plone_utils.acquireLocalRoles` can no longer be called through the web: they are only meant to be called from Python code.  @mamico 
+- Prevent bypassing the access control for restricted catalog queries.
+  This fixes https://github.com/plone/Products.CMFPlone/security/advisories/GHSA-r838-823j-rv6g
+  @davisagli 
+
+
+### Internal:
+
+- Updated metadata version to 6028.
+  [maurits] #6028
+
 ## 6.0.16 (2026-11-10)
 
 
