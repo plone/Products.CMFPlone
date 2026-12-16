@@ -1,0 +1,2 @@
+Fix `testCSRFProtection` for AccessControl 7.9: `acl_users/userFolderAddUser` is no longer published.
+[maurits]
