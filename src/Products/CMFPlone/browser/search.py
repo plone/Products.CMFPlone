@@ -1,4 +1,5 @@
 from DateTime import DateTime
+from DateTime.interfaces import DateTimeError
 from plone.app.contentlisting.interfaces import IContentListing
 from plone.base.batch import Batch
 from plone.base.interfaces import INavigationRoot
@@ -6,8 +7,10 @@ from plone.base.interfaces import ISearchSchema
 from plone.base.interfaces.siteroot import IPloneSiteRoot
 from plone.base.navigationroot import get_navigation_root
 from plone.base.utils import munge_search_term as _munge_search_term
+from plone.base.utils import safe_int
 from plone.registry.interfaces import IRegistry
 from Products.CMFCore.utils import getToolByName
+from Products.ZCatalog.Catalog import CatalogError
 from Products.ZCTextIndex.ParseTree import ParseError
 from zope.cachedescriptors.property import Lazy as lazy_property
 from zope.component import getMultiAdapter
@@ -20,10 +23,22 @@ from zope.schema.interfaces import IVocabularyFactory
 from ZTUtils import make_query
 
 import json
+import logging
 
 _ = MessageFactory("plone")
+logger = logging.getLogger(__name__)
 
 EVER = DateTime("1970-01-03")
+
+# Raised by the catalog and its indexes for query values they cannot use.
+QUERY_ERRORS = (
+    AttributeError,
+    CatalogError,
+    DateTimeError,
+    ParseError,
+    TypeError,
+    ValueError,
+)
 
 deprecated(
     "Moved to plone.base.utils. Import from there instead "
@@ -49,7 +64,7 @@ class Search(BrowserView):
         if query is None:
             query = {}
         if batch:
-            query["b_start"] = b_start = int(b_start)
+            query["b_start"] = b_start = max(safe_int(b_start), 0)
             query["b_size"] = b_size
         query = self.filter_query(query)
 
@@ -59,7 +74,14 @@ class Search(BrowserView):
             catalog = getToolByName(self.context, "portal_catalog")
             try:
                 results = catalog(**query)
-            except ParseError:
+            except QUERY_ERRORS as error:
+                # Usually a malformed request, but it could be a bug in an index:
+                # one line in the log, without a traceback.
+                logger.info(
+                    "No search results, the catalog cannot use the query: %s: %s",
+                    type(error).__name__,
+                    error,
+                )
                 return []
 
         if use_content_listing:
@@ -75,18 +97,26 @@ class Search(BrowserView):
         valid_indexes = tuple(catalog.indexes())
         valid_keys = self.valid_keys + valid_indexes
 
+        # The client chooses the shape of the request parameters.
+        # Ignore the ones the catalog cannot handle.
+        form = {
+            k: v
+            for k, v in request.form.items()
+            if self._valid_form_value(catalog, k, v)
+        }
+
         text = query.get("SearchableText", None)
         if text is None:
-            text = request.form.get("SearchableText", "")
+            text = form.get("SearchableText", "")
         if not text:
             # Without text, must provide a meaningful non-empty search
-            valid = set(valid_indexes).intersection(request.form.keys()) or set(
+            valid = set(valid_indexes).intersection(form.keys()) or set(
                 valid_indexes
             ).intersection(query.keys())
             if not valid:
                 return
 
-        for k, v in request.form.items():
+        for k, v in form.items():
             if v and ((k in valid_keys) or k.startswith("facet.")):
                 query[k] = v
         if text:
@@ -98,8 +128,8 @@ class Search(BrowserView):
             try:
                 if created.get("query", EVER) <= EVER:
                     del query["created"]
-            except AttributeError:
-                # created not a mapping
+            except (AttributeError, TypeError):
+                # created not a mapping, or its query not a date
                 del query["created"]
 
         # respect `types_not_searched` setting
@@ -116,6 +146,32 @@ class Search(BrowserView):
         if "sort_order" in query and not query["sort_order"]:
             del query["sort_order"]
         return query
+
+    @staticmethod
+    def _valid_form_value(catalog, key, value):
+        """Is this request parameter usable in a catalog query?"""
+        if key == "SearchableText":
+            return isinstance(value, str)
+        index = catalog.Indexes.get(key)
+        if index is None or not hasattr(value, "keys"):
+            return True
+        # A record, for example ``created.query:record``.
+        # The catalog raises an error for options the index does not know.
+        options = set(getattr(index, "query_options", ())) | {"query"}
+        return set(value.keys()) <= options
+
+    @property
+    def b_start(self):
+        """The batch start from the request, 0 when it is not usable."""
+        return max(safe_int(self.request.form.get("b_start", 0)), 0)
+
+    def created_query(self, default=None):
+        """The query of the ``created`` filter in the request."""
+        created = self.request.form.get("created")
+        try:
+            return created.get("query", default)
+        except AttributeError:
+            return default
 
     @lazy_property
     def default_sort_on(self):
@@ -244,14 +300,10 @@ class Search(BrowserView):
 class AjaxSearch(Search):
     def __call__(self):
         items = []
-        try:
-            per_page = int(self.request.form.get("perPage"))
-        except Exception:
+        per_page = safe_int(self.request.form.get("perPage"), 10)
+        if per_page < 1:
             per_page = 10
-        try:
-            page = int(self.request.form.get("page"))
-        except Exception:
-            page = 1
+        page = max(safe_int(self.request.form.get("page"), 1), 1)
 
         results = self.results(batch=False, use_content_listing=False)
         batch = Batch(results, per_page, start=(page - 1) * per_page)
