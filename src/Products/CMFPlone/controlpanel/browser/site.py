@@ -1,11 +1,12 @@
-from plone.app.registry.browser import controlpanel
+from plone.app.layout.controlpanels.registry import ControlPanelFormWrapper
+from plone.app.layout.controlpanels.registry import RegistryEditForm
 from plone.base import PloneMessageFactory as _
 from plone.base.interfaces import ISiteSchema
 from plone.formwidget.namedfile.widget import NamedImageFieldWidget
 from z3c.form import interfaces
 
 
-class SiteControlPanelForm(controlpanel.RegistryEditForm):
+class SiteControlPanelForm(RegistryEditForm):
     id = "SiteControlPanel"
     label = _("Site Settings")
     description = _("Site-wide settings.")
@@ -23,5 +24,5 @@ class SiteControlPanelForm(controlpanel.RegistryEditForm):
         self.widgets["default_page"].mode = interfaces.HIDDEN_MODE
 
 
-class SiteControlPanel(controlpanel.ControlPanelFormWrapper):
+class SiteControlPanel(ControlPanelFormWrapper):
     form = SiteControlPanelForm

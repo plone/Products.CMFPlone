@@ -80,7 +80,7 @@ class CatalogNavigationTabs(BrowserView):
             query = {}
 
         query["path"] = {"query": get_navigation_root(self.context), "depth": 1}
-        query["portal_type"] = [t for t in navigation_settings.displayed_types]
+        query["portal_type"] = [*navigation_settings.displayed_types]
         query["sort_on"] = navigation_settings.sort_tabs_on
         if navigation_settings.sort_tabs_reversed:
             query["sort_order"] = "reverse"

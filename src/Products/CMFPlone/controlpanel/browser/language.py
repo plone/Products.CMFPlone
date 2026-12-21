@@ -1,11 +1,12 @@
-from plone.app.registry.browser import controlpanel
+from plone.app.layout.controlpanels.registry import ControlPanelFormWrapper
+from plone.app.layout.controlpanels.registry import RegistryEditForm
 from plone.base import PloneMessageFactory as _
 from plone.i18n.interfaces import ILanguageSchema
 from Products.statusmessages.interfaces import IStatusMessage
 from z3c.form import button
 
 
-class LanguageControlPanelForm(controlpanel.RegistryEditForm):
+class LanguageControlPanelForm(RegistryEditForm):
     id = "LanguageControlPanel"
     label = _("heading_language_settings", default="Language Settings")
     description = _(
@@ -48,5 +49,5 @@ class LanguageControlPanelForm(controlpanel.RegistryEditForm):
         )
 
 
-class LanguageControlPanel(controlpanel.ControlPanelFormWrapper):
+class LanguageControlPanel(ControlPanelFormWrapper):
     form = LanguageControlPanelForm

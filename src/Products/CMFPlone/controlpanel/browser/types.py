@@ -169,7 +169,7 @@ class TypesControlPanel(AutoExtensibleForm, form.EditForm):
 
                 searchable = form.get("searchable", False)
                 site_settings = registry.forInterface(ISearchSchema, prefix="plone")
-                denylisted = [i for i in site_settings.types_not_searched]
+                denylisted = [*site_settings.types_not_searched]
                 if searchable and type_id in denylisted:
                     denylisted.remove(type_id)
                 elif not searchable and type_id not in denylisted:

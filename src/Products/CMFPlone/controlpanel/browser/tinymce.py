@@ -1,4 +1,5 @@
-from plone.app.registry.browser import controlpanel
+from plone.app.layout.controlpanels.registry import ControlPanelFormWrapper
+from plone.app.layout.controlpanels.registry import RegistryEditForm
 from plone.base import PloneMessageFactory as _
 from plone.base.interfaces import ITinyMCEAdvancedSchema
 from plone.base.interfaces import ITinyMCELayoutSchema
@@ -25,7 +26,7 @@ class TinyMCEAdvancedForm(group.GroupForm):
     fields = field.Fields(ITinyMCEAdvancedSchema)
 
 
-class TinyMCEControlPanelForm(controlpanel.RegistryEditForm):
+class TinyMCEControlPanelForm(RegistryEditForm):
     id = "TinyMCEControlPanel"
     label = _("TinyMCE Settings")
     schema = ITinyMCESchema
@@ -42,5 +43,5 @@ class TinyMCEControlPanelForm(controlpanel.RegistryEditForm):
         self.groups[0].fields["plugins"].widgetFactory = CheckBoxFieldWidget
 
 
-class TinyMCEControlPanel(controlpanel.ControlPanelFormWrapper):
+class TinyMCEControlPanel(ControlPanelFormWrapper):
     form = TinyMCEControlPanelForm

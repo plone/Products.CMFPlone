@@ -100,7 +100,7 @@ class TestPloneToolBrowserDefault(unittest.TestCase):
 
         if not body == resolved:
             diff = difflib.unified_diff(body.split("\n"), resolved.split("\n"))
-            self.fail("\n".join([line for line in diff]))
+            self.fail("\n".join([*diff]))
 
     def compareLayoutVsCall(self, obj):
         if hasattr(aq_base(obj), "getLayout"):
@@ -122,7 +122,7 @@ class TestPloneToolBrowserDefault(unittest.TestCase):
 
         if not viewed == called:
             diff = difflib.unified_diff(viewed.split("\n"), called.split("\n"))
-            self.fail("\n".join([line for line in diff]))
+            self.fail("\n".join([*diff]))
 
     # Folders with IBrowserDefault - default page, index_html, global default
 
@@ -286,7 +286,7 @@ class TestPortalBrowserDefault(unittest.TestCase):
         """
         if text1 != text2:
             diff = difflib.unified_diff(text1.split("\n"), text2.split("\n"))
-            self.fail("\n".join([line for line in diff]))
+            self.fail("\n".join([*diff]))
 
     def testCall(self):
         self.portal.setLayout("folder_listing")

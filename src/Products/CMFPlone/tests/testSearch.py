@@ -283,7 +283,7 @@ class TestSection(SearchTestCase):
         req.form["submit"] = "Search"
         view = getMultiAdapter((portal, req), name="search")
         res = view.results(batch=False)
-        self.assertEqual([], [r for r in res])
+        self.assertEqual([], [*res])
 
     def test_quoted_phrase(self):
         portal = self.layer["portal"]

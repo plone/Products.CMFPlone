@@ -180,7 +180,7 @@ class TestOwnershipStuff(PloneTestCase.PloneTestCase):
 
     def assertList(self, result, expect):
         # Verifies lists have the same contents
-        lhs = [r for r in result]
+        lhs = [*result]
         lhs.sort()
         rhs = list(expect)
         rhs.sort()

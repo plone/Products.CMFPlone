@@ -150,8 +150,7 @@ class MigrationTool(PloneBaseTool, UniqueObject, SimpleItem):
         setup = getToolByName(self, "portal_setup")
         context_id = setup.getBaselineContextID()
         prefix = "profile-"
-        if context_id.startswith(prefix):
-            context_id = context_id[len(prefix) :]
+        context_id = context_id.removeprefix(prefix)
         return context_id
 
     def get_package_name(self):

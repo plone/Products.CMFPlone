@@ -1,5 +1,6 @@
 from logging import getLogger
-from plone.app.registry.browser import controlpanel
+from plone.app.layout.controlpanels.registry import ControlPanelFormWrapper
+from plone.app.layout.controlpanels.registry import RegistryEditForm
 from plone.base import PloneMessageFactory as _
 from plone.base.interfaces.controlpanel import IMailSchema
 from plone.registry.interfaces import IRegistry
@@ -16,7 +17,7 @@ import sys
 log = getLogger("Plone")
 
 
-class MailControlPanelForm(controlpanel.RegistryEditForm):
+class MailControlPanelForm(RegistryEditForm):
     id = "MailControlPanel"
     label = _("Mail Settings")
     schema = IMailSchema
@@ -104,5 +105,5 @@ class MailControlPanelForm(controlpanel.RegistryEditForm):
             socket.setdefaulttimeout(timeout)
 
 
-class MailControlPanel(controlpanel.ControlPanelFormWrapper):
+class MailControlPanel(ControlPanelFormWrapper):
     form = MailControlPanelForm
