@@ -543,6 +543,38 @@ class TestCatalogSearching(PloneTestCase):
         real = catalog.portal_catalog.searchResults(portal_type="Document")
         self.assertEqual(len(bogus), len(real))
 
+    def testSearchIsProtected_range_query(self):
+        self.login()
+        self.folder.invokeFactory("Document", "sekretz")
+        doc = self.folder.sekretz
+        doc.manage_permission(
+            "Access contents information", ["Manager", "Owner"], acquire=False
+        )
+        doc.reindexObjectSecurity()
+        self.logout()
+        catalog = self.portal.portal_catalog
+        real = catalog.searchResults(portal_type="Document")
+        self.assertNotIn("sekretz", [b.getId for b in real])
+        bogus = catalog.search(
+            {"portal_type": "Document", "allowedRolesAndUsers_range": "min"}
+        )
+        self.assertEqual(len(bogus), len(real))
+        bogus = catalog.searchResults(
+            {"portal_type": "Document", "allowedRolesAndUsers_range": "min"}
+        )
+        self.assertEqual(len(bogus), len(real))
+        bogus = catalog.searchResults(
+            portal_type="Document", allowedRolesAndUsers_range="min"
+        )
+        self.assertEqual(len(bogus), len(real))
+        # The query can also be a request.  The catalog ignores it,
+        # but we should not crash on it.
+        request = self.portal.REQUEST
+        request.form["allowedRolesAndUsers_range"] = "min"
+        request.other["allowedRolesAndUsers_range"] = "min"
+        bogus = catalog.searchResults(request, portal_type="Document")
+        self.assertEqual(len(bogus), len(real))
+
 
 class TestCatalogSorting(PloneTestCase):
     def afterSetUp(self):
