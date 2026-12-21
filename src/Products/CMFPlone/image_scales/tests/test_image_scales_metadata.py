@@ -94,8 +94,15 @@ class ImageScalesAdaptersRegisteredTest(unittest.TestCase):
         self.assertTrue(download.startswith("@@images/image-900-"))
         self.assertTrue(download.endswith(".jpeg"))
         scales = scales["scales"]
-        # larger and huge should not be in here: these scales would return the same
-        # content as the original.
+        # huge should not be in here: it would return the same content as the
+        # original.  Since plone/plone.namedfile#238 the smallest scale that is
+        # wider than the original (larger, 1000) is kept, at the size of the
+        # original, so that a srcset reaches the full width.  Older versions of
+        # plone.namedfile leave it out.
+        larger = scales.pop("larger", None)
+        if larger is not None:
+            self.assertEqual(larger["width"], 900)
+            self.assertEqual(larger["height"], 900)
         self.assertEqual(
             ["icon", "large", "listing", "mini", "preview", "teaser", "thumb", "tile"],
             sorted(scales.keys()),
