@@ -852,6 +852,32 @@ class TestRRControlPanel(PloneTestCase.PloneTestCase):
             self.browser.contents,
         )
 
+    def test_enabled_state_is_announced(self):
+        self.assertIn(
+            '<h2 class="accordion-header fs-5 fw-bold">plone</h2>',
+            self.browser.contents,
+        )
+        self.assertIn(
+            '<span class="visually-hidden">Enabled</span>',
+            self.browser.contents,
+        )
+
+    def test_disabled_state_is_announced(self):
+        # disable the "plone" bundle through its form, then check that the
+        # re-rendered accordion announces the disabled state
+        form = self.browser.getForm(index=4)
+        form.getControl(name="enabled").value = ""
+        form.getControl("update").click()
+
+        self.assertIn(
+            '<h2 class="accordion-header fs-5 fw-bold">plone</h2>',
+            self.browser.contents,
+        )
+        self.assertIn(
+            '<span class="visually-hidden">Disabled</span>',
+            self.browser.contents,
+        )
+
     def test_update_resource(self):
         # try to set already existing name should fail
         form = self.browser.getForm(index=4)

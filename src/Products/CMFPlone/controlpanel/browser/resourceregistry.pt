@@ -120,6 +120,14 @@
                 <h2 class="accordion-header fs-5 fw-bold" tal:condition="python:not bundle['name']"
                         i18n:translate=""
                 >Add new bundle</h2>
+                <span class="visually-hidden"
+                      tal:condition="python:bundle['name'] and bundle['enabled']"
+                      i18n:translate=""
+                >Enabled</span>
+                <span class="visually-hidden"
+                      tal:condition="python:bundle['name'] and not bundle['enabled']"
+                      i18n:translate=""
+                >Disabled</span>
               </summary>
               <form class="accordion-body"
                     action="${python:context.absolute_url()}/@@resourceregistry-controlpanel"
