@@ -9,6 +9,7 @@ from Acquisition import aq_parent
 from App.special_dtml import DTMLFile
 from BTrees.Length import Length
 from DateTime import DateTime
+from itertools import compress
 from OFS.interfaces import IOrderedContainer
 from plone.base.interfaces import INonStructuralFolder
 from plone.base.interfaces import IPloneCatalogTool
@@ -434,19 +435,26 @@ class CatalogTool(PloneBaseTool, BaseTool):
             sort_on = [sort_on]
         indexes = self.Indexes
         try:
-            sort_on = [
-                idx
-                for idx in sort_on
-                if isinstance(idx, str)
-                and hasattr(indexes.get(idx), "documentToKeyMap")
-            ]
+            sort_on = list(sort_on)
         except TypeError:
             # sort_on is not iterable
             sort_on = []
-        if not sort_on:
+        can_sort = [
+            isinstance(idx, str) and hasattr(indexes.get(idx), "documentToKeyMap")
+            for idx in sort_on
+        ]
+        if not any(can_sort):
             kw.pop("sort_on", None)
         else:
-            kw["sort_on"] = sort_on
+            kw["sort_on"] = list(compress(sort_on, can_sort))
+            # ZCatalog matches multiple sort orders to the indexes by position,
+            # so remove the orders of the removed indexes as well.
+            sort_order = kw.get("sort_order")
+            if sort_order is None and isinstance(query, dict):
+                sort_order = query.get("sort_order")
+            if isinstance(sort_order, (list, tuple)) and len(sort_order) > 1:
+                # None means the default order: ascending.
+                kw["sort_order"] = list(compress(sort_order, can_sort)) or None
 
         return ZCatalog.searchResults(self, query, **kw)
 

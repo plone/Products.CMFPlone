@@ -693,6 +693,43 @@ class TestCatalogSorting(PloneTestCase):
         )
         self.assertEqual([b.getId for b in results], ["doc2", "doc3", "doc"])
 
+    def testIgnoredSortOnAlsoIgnoresItsSortOrder(self):
+        # When a sort_on index is ignored, the sort_order at the same position
+        # must be ignored too, otherwise the other indexes get a wrong order.
+        ascending = ["doc2", "doc3", "doc"]
+        descending = ["doc", "doc3", "doc2"]
+        for sort_on, sort_order, expected in (
+            (["Title", "sortable_title"], ["descending", "ascending"], ascending),
+            (["Title", "sortable_title"], ["ascending", "ascending"], ascending),
+            (["Title", "sortable_title"], ("ascending", "descending"), descending),
+            (["unknown", "sortable_title"], ["descending", "ascending"], ascending),
+            (
+                ["portal_type", "Title", "sortable_title"],
+                ["ascending", "descending", "ascending"],
+                ascending,
+            ),
+            # A single sort_order is for all indexes.
+            (["Title", "sortable_title"], "descending", descending),
+            (["Title", "sortable_title"], ["descending"], descending),
+            # There is no sort_order left for sortable_title.
+            (
+                ["Title", "Description", "sortable_title"],
+                ["descending", "descending"],
+                ascending,
+            ),
+        ):
+            with self.subTest(sort_on=sort_on, sort_order=sort_order):
+                results = self.catalog(
+                    SearchableText="foo", sort_on=sort_on, sort_order=sort_order
+                )
+                self.assertEqual([b.getId for b in results], expected)
+                # The sort_order can also be in the query.
+                results = self.catalog(
+                    {"SearchableText": "foo", "sort_order": sort_order},
+                    sort_on=sort_on,
+                )
+                self.assertEqual([b.getId for b in results], expected)
+
     def testSortTitleReturnsProperOrderForNumbers(self):
         # Documents should be returned in proper numeric order
         results = self.catalog(SearchableText="foo", sort_on="sortable_title")
