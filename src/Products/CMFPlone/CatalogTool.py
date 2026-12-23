@@ -426,13 +426,20 @@ class CatalogTool(PloneBaseTool, BaseTool):
         if not show_inactive:
             kw["effectiveRange"] = DateTime()
 
-        # filter out invalid sort_on indexes
+        # Filter out sort_on names ZCatalog would raise a CatalogError for:
+        # unknown indexes, and indexes that cannot sort, like the text index
+        # Title.  See Catalog._getSortIndex: sorting needs documentToKeyMap.
         sort_on = kw.get("sort_on") or []
         if isinstance(sort_on, str):
             sort_on = [sort_on]
-        valid_indexes = self.indexes()
+        indexes = self.Indexes
         try:
-            sort_on = [idx for idx in sort_on if idx in valid_indexes]
+            sort_on = [
+                idx
+                for idx in sort_on
+                if isinstance(idx, str)
+                and hasattr(indexes.get(idx), "documentToKeyMap")
+            ]
         except TypeError:
             # sort_on is not iterable
             sort_on = []

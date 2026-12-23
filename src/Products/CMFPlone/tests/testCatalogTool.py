@@ -680,6 +680,19 @@ class TestCatalogSorting(PloneTestCase):
             len(self.catalog(SearchableText="foo", sort_on="relevance")) > 0
         )
 
+    def testNotSortableSortOnIsIgnored(self):
+        # A text index cannot sort, so ZCatalog raises a CatalogError for it.
+        # https://github.com/plone/Products.CMFPlone/issues/4440
+        expected = len(self.catalog(SearchableText="foo"))
+        for sort_on in ("Title", "Description", "SearchableText"):
+            results = self.catalog(SearchableText="foo", sort_on=sort_on)
+            self.assertEqual(len(results), expected)
+        # An index in the same list that can sort is still used.
+        results = self.catalog(
+            SearchableText="foo", sort_on=["Title", "sortable_title"]
+        )
+        self.assertEqual([b.getId for b in results], ["doc2", "doc3", "doc"])
+
     def testSortTitleReturnsProperOrderForNumbers(self):
         # Documents should be returned in proper numeric order
         results = self.catalog(SearchableText="foo", sort_on="sortable_title")
