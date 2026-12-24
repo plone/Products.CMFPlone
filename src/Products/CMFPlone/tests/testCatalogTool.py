@@ -680,6 +680,100 @@ class TestCatalogSorting(PloneTestCase):
             len(self.catalog(SearchableText="foo", sort_on="relevance")) > 0
         )
 
+    def testNotSortableSortOnIsIgnored(self):
+        # A text index cannot sort, so ZCatalog raises a CatalogError for it.
+        # https://github.com/plone/Products.CMFPlone/issues/4440
+        expected = len(self.catalog(SearchableText="foo"))
+        for sort_on in ("Title", "Description", "SearchableText"):
+            results = self.catalog(SearchableText="foo", sort_on=sort_on)
+            self.assertEqual(len(results), expected)
+        # An index in the same list that can sort is still used.
+        results = self.catalog(
+            SearchableText="foo", sort_on=["Title", "sortable_title"]
+        )
+        self.assertEqual([b.getId for b in results], ["doc2", "doc3", "doc"])
+
+    def testNotSortableSortOnIsIgnoredInAllSpellings(self):
+        # sort_on can also be in the query, and ZCatalog also accepts sort-on.
+        expected = len(self.catalog(SearchableText="foo"))
+        for sort_on in ("Title", "unknown"):
+            for name in ("sort_on", "sort-on"):
+                with self.subTest(sort_on=sort_on, name=name):
+                    query = {"SearchableText": "foo", name: sort_on}
+                    self.assertEqual(len(self.catalog(query)), expected)
+                    # The query of the caller is not changed.
+                    self.assertEqual(query[name], sort_on)
+                    self.assertEqual(
+                        len(self.catalog(SearchableText="foo", **{name: sort_on})),
+                        expected,
+                    )
+        # ZCatalog uses sort-on before sort_on, and keyword arguments before
+        # the query.
+        ascending = ["doc2", "doc3", "doc"]
+        descending = ["doc", "doc3", "doc2"]
+        for query, kw, expected in (
+            (
+                {"sort-on": ["Title", "sortable_title"]},
+                {"sort-order": ["descending", "ascending"]},
+                ascending,
+            ),
+            (
+                {"sort-on": ["Title", "sortable_title"]},
+                {"sort_on": "id", "sort_order": ["ascending", "descending"]},
+                descending,
+            ),
+            ({"sort_on": "Title"}, {"sort_on": "sortable_title"}, ascending),
+            (
+                {
+                    "sort_on": ["Title", "sortable_title"],
+                    "sort_order": ["descending", "ascending"],
+                },
+                {},
+                ascending,
+            ),
+        ):
+            with self.subTest(query=query, kw=kw):
+                query["SearchableText"] = "foo"
+                results = self.catalog(query, **kw)
+                self.assertEqual([b.getId for b in results], expected)
+
+    def testIgnoredSortOnAlsoIgnoresItsSortOrder(self):
+        # When a sort_on index is ignored, the sort_order at the same position
+        # must be ignored too, otherwise the other indexes get a wrong order.
+        ascending = ["doc2", "doc3", "doc"]
+        descending = ["doc", "doc3", "doc2"]
+        for sort_on, sort_order, expected in (
+            (["Title", "sortable_title"], ["descending", "ascending"], ascending),
+            (["Title", "sortable_title"], ["ascending", "ascending"], ascending),
+            (["Title", "sortable_title"], ("ascending", "descending"), descending),
+            (["unknown", "sortable_title"], ["descending", "ascending"], ascending),
+            (
+                ["portal_type", "Title", "sortable_title"],
+                ["ascending", "descending", "ascending"],
+                ascending,
+            ),
+            # A single sort_order is for all indexes.
+            (["Title", "sortable_title"], "descending", descending),
+            (["Title", "sortable_title"], ["descending"], descending),
+            # There is no sort_order left for sortable_title.
+            (
+                ["Title", "Description", "sortable_title"],
+                ["descending", "descending"],
+                ascending,
+            ),
+        ):
+            with self.subTest(sort_on=sort_on, sort_order=sort_order):
+                results = self.catalog(
+                    SearchableText="foo", sort_on=sort_on, sort_order=sort_order
+                )
+                self.assertEqual([b.getId for b in results], expected)
+                # The sort_order can also be in the query.
+                results = self.catalog(
+                    {"SearchableText": "foo", "sort_order": sort_order},
+                    sort_on=sort_on,
+                )
+                self.assertEqual([b.getId for b in results], expected)
+
     def testSortTitleReturnsProperOrderForNumbers(self):
         # Documents should be returned in proper numeric order
         results = self.catalog(SearchableText="foo", sort_on="sortable_title")
