@@ -9,6 +9,7 @@ from Acquisition import aq_parent
 from App.special_dtml import DTMLFile
 from BTrees.Length import Length
 from DateTime import DateTime
+from itertools import compress
 from OFS.interfaces import IOrderedContainer
 from plone.base.interfaces import INonStructuralFolder
 from plone.base.interfaces import IPloneCatalogTool
@@ -426,20 +427,52 @@ class CatalogTool(PloneBaseTool, BaseTool):
         if not show_inactive:
             kw["effectiveRange"] = DateTime()
 
-        # filter out invalid sort_on indexes
-        sort_on = kw.get("sort_on") or []
+        # Filter out sort_on names ZCatalog would raise a CatalogError for:
+        # unknown indexes, and indexes that cannot sort, like the text index
+        # Title.  See Catalog._getSortIndex: sorting needs documentToKeyMap.
+        if isinstance(query, dict):
+            # Copy the query: the sort arguments are taken out of it below.
+            query = dict(query)
+            sources = (kw, query)
+        else:
+            # ZCatalog ignores a query that is not a dict, for example a request.
+            sources = (kw,)
+
+        def pop_sort_attr(attr):
+            # Take out every spelling and return the value ZCatalog would use,
+            # see Catalog._get_sort_attr: sort-on before sort_on, and keyword
+            # arguments before the query.
+            value = None
+            for name in (f"sort-{attr}", f"sort_{attr}"):
+                for source in sources:
+                    found = source.pop(name, None)
+                    if value is None:
+                        value = found
+            return value
+
+        sort_on = pop_sort_attr("on") or []
+        sort_order = pop_sort_attr("order")
         if isinstance(sort_on, str):
             sort_on = [sort_on]
-        valid_indexes = self.indexes()
+        indexes = self.Indexes
         try:
-            sort_on = [idx for idx in sort_on if idx in valid_indexes]
+            sort_on = list(sort_on)
         except TypeError:
             # sort_on is not iterable
             sort_on = []
-        if not sort_on:
-            kw.pop("sort_on", None)
-        else:
-            kw["sort_on"] = sort_on
+        can_sort = [
+            isinstance(idx, str) and hasattr(indexes.get(idx), "documentToKeyMap")
+            for idx in sort_on
+        ]
+        if any(can_sort):
+            kw["sort_on"] = list(compress(sort_on, can_sort))
+            # ZCatalog matches multiple sort orders to the indexes by position,
+            # so remove the orders of the removed indexes as well.
+            if isinstance(sort_order, (list, tuple)) and len(sort_order) > 1:
+                # None means the default order: ascending.
+                sort_order = list(compress(sort_order, can_sort)) or None
+            if sort_order is not None:
+                kw["sort_order"] = sort_order
 
         return ZCatalog.searchResults(self, query, **kw)
 
