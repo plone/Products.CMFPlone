@@ -6,6 +6,11 @@
   <property name="unwrapobjects"
             type="boolean"
   >True</property>
+  <property name="contextless_indexes"
+            type="lines"
+  >
+    <element value="SearchableText" />
+  </property>
   <object meta_type="ZCTextIndex Lexicon"
           name="htmltext_lexicon"
   >

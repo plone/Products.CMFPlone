@@ -46,6 +46,12 @@ class TestCatalogSetup(PloneTestCase):
     def afterSetUp(self):
         self.catalog = self.portal.portal_catalog
 
+    def testSearchableTextIsContextless(self):
+        # CMFCore does not index it again for content below a moved folder
+        self.assertEqual(
+            self.catalog.getProperty("contextless_indexes"), ("SearchableText",)
+        )
+
     def testSearchableTextIsZCTextIndex(self):
         # SearchableText index should be a ZCTextIndex
         itype = self.catalog.Indexes["SearchableText"].__class__.__name__
@@ -903,6 +909,31 @@ class TestFolderCataloging(PloneTestCase):
         self.folder.foo.setTitle(title)
         # Title is a TextIndex
         self.assertFalse(self.catalog(Title="Snooze"))
+
+    def _renameFolderWithDocument(self):
+        self.folder.foo.invokeFactory("Document", id="doc", title="Snooze")
+        transaction.savepoint(optimistic=True)
+        processQueue()
+        # A changed title that is not indexed shows which texts are read again.
+        self.folder.foo.doc.title = "Alarm"
+        self.folder.manage_renameObject("foo", "bar")
+        return "/".join(self.folder.bar.getPhysicalPath())
+
+    def _findPaths(self, text):
+        return [brain.getPath() for brain in self.catalog(SearchableText=text)]
+
+    def testRenamedFolderIsFoundByItsNewId(self):
+        path = self._renameFolderWithDocument()
+        self.assertEqual(self._findPaths("bar"), [path])
+        self.assertEqual(self._findPaths("foo"), [])
+
+    @unittest.skipUnless(
+        hasattr(CatalogTool, "moveObject"), "Needs Products.CMFCore 3.10"
+    )
+    def testTextBelowRenamedFolderIsNotIndexedAgain(self):
+        path = self._renameFolderWithDocument()
+        self.assertEqual(self._findPaths("Snooze"), [f"{path}/doc"])
+        self.assertEqual(self._findPaths("Alarm"), [])
 
 
 class TestCatalogOrdering(PloneTestCase):
